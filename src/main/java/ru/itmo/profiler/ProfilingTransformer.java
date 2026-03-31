@@ -51,13 +51,9 @@ public class ProfilingTransformer implements ClassFileTransformer {
 
     private boolean shouldProfile(String className) {
         // Не профилируем системные классы и сам профилировщик
-        if (className.startsWith("java.") || className.startsWith("javax.") ||
-                className.startsWith("sun.") || className.startsWith("jdk.") ||
-                className.startsWith("ru.itmo.profilier")) {
-            return false;
-        }
-
-        return true;
+        return !className.startsWith("java.") && !className.startsWith("javax.") &&
+                !className.startsWith("sun.") && !className.startsWith("jdk.") &&
+                !className.startsWith("ru.itmo.profiler");
     }
 
     private void instrumentMethod(CtClass ctClass, CtMethod method, String className) throws CannotCompileException {
@@ -78,7 +74,7 @@ public class ProfilingTransformer implements ClassFileTransformer {
         method.insertAfter(
                 "{" +
                         ProfilingData.class.getName() + ".recordMethodCall(\"" + fullMethodName + "\", System.nanoTime() - " + startTimeVar + ");" +
-                        "}", true
+                        "}"
         );
     }
 }
